@@ -1,0 +1,17 @@
+# TUỲ CHỌN: giữ cho Supabase miễn phí không bị tạm dừng khi lâu không ai vào web.
+# Cách dùng: GitHub → Add file → Create new file → đặt tên đúng là  .github/workflows/keepalive.yml  → dán nội dung này.
+name: keepalive
+on:
+  schedule:
+    - cron: '0 3 */3 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ping Supabase
+        run: |
+          URL=$(grep -oE "url: *'[^']*'" config.js | cut -d"'" -f2)
+          KEY=$(grep -oE "key: *'[^']*'" config.js | cut -d"'" -f2)
+          curl -fsS "$URL/rest/v1/docs?select=id&limit=1" -H "apikey: $KEY" > /dev/null
